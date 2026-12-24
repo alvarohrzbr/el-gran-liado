@@ -40,15 +40,15 @@
       <p id="aviso" role="status"></p>
     </main>
     <script>
-      const SALT = new Uint8Array([161,250,209,118,88,192,119,63,107,41,165,159,233,63,211,91]);
-      const IV = new Uint8Array([146,64,177,34,124,111,3,103,246,192,8,185]);
+      const SALT = new Uint8Array([13,129,9,32,252,217,54,142,173,101,188,73,210,193,30,145]);
+      const IV = new Uint8Array([247,39,122,204,69,250,224,29,164,5,69,15]);
       const SAVED = 'el-gran-liado-entrada';
       const [input, button, notice] = ['#clave', 'button', '#aviso'].map((id) => document.querySelector(id));
       const tidy = (text) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
       const recall = () => { try { return localStorage.getItem(SAVED) ?? ''; } catch { return ''; } };
       const keep = (text) => { try { localStorage.setItem(SAVED, text); } catch { /* Se pedirá otra vez. */ } };
-      const game = fetch('juego.bin').then((answer) => {
+      const game = fetch('juego-f7277acc.bin').then((answer) => {
         if (!answer.ok) throw new Error('falta el juego');
         return answer.arrayBuffer();
       });
