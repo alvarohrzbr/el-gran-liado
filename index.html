@@ -56,7 +56,7 @@
     <main>
       <img src="icono.png" alt="" />
       <h1 aria-label="El Gran Liado">EL GRAN<span aria-hidden="true"><b style="color:#ffd34d;--turn:-4deg;--wait:0s">L</b><b style="color:#ff9a4d;--turn:3deg;--wait:0.12s">I</b><b style="color:#ff5f8f;--turn:-2deg;--wait:0.24s">A</b><b style="color:#8dff6b;--turn:4deg;--wait:0.36s">D</b><b style="color:#5ad1ff;--turn:-3deg;--wait:0.48s">O</b></span></h1>
-      <p>Solo para mayores de 18 años.</p>
+      <p id="lema">¿Quién lía mejor del barrio?</p>
       <form>
         <input id="clave" aria-label="Contraseña" placeholder="Contraseña" autocomplete="off"
           autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
@@ -65,22 +65,36 @@
       <p id="aviso" role="status"></p>
     </main>
     <script>
-      const SALT = new Uint8Array([218,205,153,158,84,177,196,29,91,158,224,86,181,184,96,131]);
-      const IV = new Uint8Array([100,250,143,6,126,78,157,32,58,125,247,40]);
+      const SALT = new Uint8Array([21,100,43,208,239,73,95,12,202,162,130,250,117,102,42,1]);
+      const IV = new Uint8Array([24,6,185,132,232,177,201,202,56,162,127,123]);
       const HOME = "<link rel=\"manifest\" href=\"app.webmanifest\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"icono.png\" />\n    <link rel=\"apple-touch-icon\" href=\"icono.png\" />\n    <meta name=\"apple-mobile-web-app-title\" content=\"El Gran Liado\" />\n    <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\" />";
       const SAVED = 'el-gran-liado-entrada';
       const [input, button, notice] = ['#clave', 'button', '#aviso'].map((id) => document.querySelector(id));
       const tidy = (text) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
+      const DOOR = {"es":["¿Quién lía mejor del barrio?","Contraseña","Entrar","Descargando…","Abriendo…","No se ha podido descargar. Recarga la página.","Esa no es la contraseña."],"en":["Who rolls best in the neighbourhood?","Password","Enter","Downloading…","Opening…","Couldn't download it. Reload the page.","That's not the password."],"fr":["Qui roule le mieux du quartier ?","Mot de passe","Entrer","Téléchargement…","Ouverture…","Téléchargement impossible. Recharge la page.","Ce n'est pas le mot de passe."],"de":["Wer dreht am besten im Viertel?","Passwort","Rein da","Wird geladen…","Wird geöffnet…","Das Laden hat nicht geklappt. Lade die Seite neu.","Das ist nicht das Passwort."],"it":["Chi rolla meglio nel quartiere?","Password","Entra","Scarico…","Apro…","Download non riuscito. Ricarica la pagina.","Non è la password giusta."],"pt":["Quem enrola melhor no bairro?","Senha","Entrar","Baixando…","Abrindo…","Não deu pra baixar. Recarregue a página.","Essa não é a senha."]};
+      // El mismo idioma que elegirá el juego: el que se tocó a mano o, si no, el del móvil.
+      const read = (name) => { try { return localStorage.getItem(name) ?? ''; } catch { return ''; } };
+      const language = DOOR[read('el-gran-liado-idioma')]
+        ? read('el-gran-liado-idioma')
+        : read('el-gran-liado').includes('"levels":{"')
+          ? 'es'
+          : (navigator.languages.map((tag) => tag.slice(0, 2).toLowerCase()).find((tag) => DOOR[tag]) ?? 'en');
+      const [lead, label, go, loading, opening, broken, wrong] = DOOR[language];
+      document.documentElement.lang = language;
+      document.querySelector('#lema').textContent = lead;
+      input.placeholder = label;
+      input.setAttribute('aria-label', label);
+      button.textContent = go;
       const recall = () => { try { return localStorage.getItem(SAVED) ?? ''; } catch { return ''; } };
       const keep = (text) => { try { localStorage.setItem(SAVED, text); } catch { /* Se pedirá otra vez. */ } };
-      const SIZE = 3003008;
+      const SIZE = 3738292;
       let percent = 0;
       let waiting = false;
       const tell = () => {
-        if (waiting) notice.textContent = percent < 100 ? 'Descargando… ' + percent + ' %' : 'Abriendo…';
+        if (waiting) notice.textContent = percent < 100 ? loading + ' ' + percent + ' %' : opening;
       };
-      const game = fetch('juego-64fa8f06.bin').then(async (answer) => {
+      const game = fetch('juego-1806b984.bin').then(async (answer) => {
         if (!answer.ok) throw new Error('falta el juego');
         if (!answer.body) return answer.arrayBuffer();
         const bytes = new Uint8Array(SIZE);
@@ -110,7 +124,7 @@
           tell();
         } catch {
           waiting = false;
-          notice.textContent = 'No se ha podido descargar. Recarga la página.';
+          notice.textContent = broken;
           button.disabled = false;
           return;
         }
@@ -130,7 +144,7 @@
         } catch {
           waiting = false;
           keep('');
-          notice.textContent = 'Esa no es la contraseña.';
+          notice.textContent = wrong;
           button.disabled = false;
           input.focus();
         }
