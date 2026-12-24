@@ -5,24 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#2a124f" />
+    <link rel="manifest" href="app.webmanifest" />
+    <link rel="icon" type="image/png" href="icono.png" />
+    <link rel="apple-touch-icon" href="icono.png" />
+    <meta name="apple-mobile-web-app-title" content="El Gran Liado" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>El Gran Liado</title>
     <style>
       * { box-sizing: border-box; }
       html { height: 100%; }
       body {
-        margin: 0; min-height: 100%; display: grid; place-items: center; padding: 24px;
-        background: radial-gradient(circle at 50% 30%, #7a2f8f, #2a124f 70%); color: #fff;
-        font: 700 18px/1.4 system-ui, sans-serif; text-align: center;
+        margin: 0; min-height: 100%; display: grid; place-items: center; overflow-x: hidden;
+        padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+        background: #2a124f; color: #fff; font: 700 18px/1.4 system-ui, sans-serif; text-align: center;
       }
+      body::before {
+        content: ''; position: fixed; inset: -60vmax; z-index: -1;
+        background:
+          radial-gradient(circle, transparent 0 18%, #2a124f 62%),
+          repeating-conic-gradient(#c2408f 0 10deg, #7a2f8f 10deg 20deg);
+        animation: gira 90s linear infinite;
+      }
+      @keyframes gira { to { transform: rotate(1turn); } }
+      @keyframes bota { 50% { transform: translateY(-7px) rotate(var(--turn)); } }
       main { width: 100%; max-width: 340px; }
-      h1 { margin: 0 0 6px; font-size: 44px; line-height: 1; font-weight: 900; color: #ffd34d; }
-      p { margin: 0 0 22px; }
+      img { display: block; width: 132px; height: 132px; margin: 0 auto 10px; border-radius: 30px;
+        border: 5px solid #1b0b33; box-shadow: 0 8px 0 #1b0b33; }
+      h1 { margin: 0 0 12px; font: 900 26px/1 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+        letter-spacing: 2px; text-shadow: 0 3px 0 #1b0b33; }
+      h1 span { display: block; margin-top: 4px; font-size: 76px; letter-spacing: 0; }
+      h1 b { display: inline-block; transform: rotate(var(--turn)); font-weight: 900;
+        -webkit-text-stroke: 12px #1b0b33; paint-order: stroke fill; text-shadow: 0 7px 0 #1b0b33;
+        animation: bota 2.4s ease-in-out var(--wait) infinite; }
+      p { margin: 0 0 20px; }
+      @media (prefers-reduced-motion: reduce) { body::before, h1 b { animation: none; } }
+      @media (max-height: 560px) { img { display: none; } }
       input, button { width: 100%; border-radius: 16px; padding: 16px; font: inherit; }
       input { border: 3px solid #1b0b33; background: #fff6e0; color: #2a124f; text-align: center; }
       button {
-        margin-top: 14px; border: 3px solid #1b0b33; background: #4fc93f; color: #0d2b08;
+        margin-top: 14px; border: 3px solid #1b0b33; box-shadow: 0 5px 0 #1b0b33; background: #4fc93f; color: #0d2b08;
         font-size: 24px; font-weight: 900;
       }
+      button:active { transform: translateY(4px); box-shadow: 0 1px 0 #1b0b33; }
       button:disabled { opacity: 0.6; }
       :focus-visible { outline: 3px solid #5ad1ff; outline-offset: 3px; }
       #aviso { min-height: 28px; margin: 16px 0 0; color: #ffd34d; }
@@ -30,7 +54,8 @@
   </head>
   <body>
     <main>
-      <h1>El Gran Liado</h1>
+      <img src="icono.png" alt="" />
+      <h1 aria-label="El Gran Liado">EL GRAN<span aria-hidden="true"><b style="color:#ffd34d;--turn:-4deg;--wait:0s">L</b><b style="color:#ff9a4d;--turn:3deg;--wait:0.12s">I</b><b style="color:#ff5f8f;--turn:-2deg;--wait:0.24s">A</b><b style="color:#8dff6b;--turn:4deg;--wait:0.36s">D</b><b style="color:#5ad1ff;--turn:-3deg;--wait:0.48s">O</b></span></h1>
       <p>Solo para mayores de 18 años.</p>
       <form>
         <input id="clave" aria-label="Contraseña" placeholder="Contraseña" autocomplete="off"
@@ -40,27 +65,51 @@
       <p id="aviso" role="status"></p>
     </main>
     <script>
-      const SALT = new Uint8Array([13,129,9,32,252,217,54,142,173,101,188,73,210,193,30,145]);
-      const IV = new Uint8Array([247,39,122,204,69,250,224,29,164,5,69,15]);
+      const SALT = new Uint8Array([214,249,124,115,176,66,242,153,162,101,118,223,229,134,135,108]);
+      const IV = new Uint8Array([174,209,152,69,63,156,70,81,4,52,245,84]);
+      const HOME = "<link rel=\"manifest\" href=\"app.webmanifest\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"icono.png\" />\n    <link rel=\"apple-touch-icon\" href=\"icono.png\" />\n    <meta name=\"apple-mobile-web-app-title\" content=\"El Gran Liado\" />\n    <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\" />";
       const SAVED = 'el-gran-liado-entrada';
       const [input, button, notice] = ['#clave', 'button', '#aviso'].map((id) => document.querySelector(id));
       const tidy = (text) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
       const recall = () => { try { return localStorage.getItem(SAVED) ?? ''; } catch { return ''; } };
       const keep = (text) => { try { localStorage.setItem(SAVED, text); } catch { /* Se pedirá otra vez. */ } };
-      const game = fetch('juego-f7277acc.bin').then((answer) => {
+      const SIZE = 2872959;
+      let percent = 0;
+      let waiting = false;
+      const tell = () => {
+        if (waiting) notice.textContent = percent < 100 ? 'Descargando… ' + percent + ' %' : 'Abriendo…';
+      };
+      const game = fetch('juego-aed19845.bin').then(async (answer) => {
         if (!answer.ok) throw new Error('falta el juego');
-        return answer.arrayBuffer();
+        if (!answer.body) return answer.arrayBuffer();
+        const bytes = new Uint8Array(SIZE);
+        const reader = answer.body.getReader();
+        let at = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          bytes.set(value, at);
+          at += value.length;
+          percent = Math.floor((at / SIZE) * 100);
+          tell();
+        }
+        if (at !== SIZE) throw new Error('falta un trozo');
+        return bytes;
       });
       game.catch(() => {});
 
       async function enter(password) {
         button.disabled = true;
-        notice.textContent = 'Abriendo…';
+        waiting = true;
+        tell();
         let sealed;
         try {
           sealed = await game;
+          percent = 100;
+          tell();
         } catch {
+          waiting = false;
           notice.textContent = 'No se ha podido descargar. Recarga la página.';
           button.disabled = false;
           return;
@@ -74,11 +123,12 @@
           );
           const open = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: IV }, key, sealed);
           keep(password);
-          const html = new TextDecoder().decode(open);
+          const html = new TextDecoder().decode(open).replace(/<link rel="icon"[^>]*>/, HOME);
           document.open();
           document.write(html);
           document.close();
         } catch {
+          waiting = false;
           keep('');
           notice.textContent = 'Esa no es la contraseña.';
           button.disabled = false;
@@ -91,6 +141,8 @@
         void enter(input.value);
       });
       if (recall()) void enter(recall());
+      // Guarda una copia para jugar sin conexión. Si el móvil no deja, se juega igual.
+      navigator.serviceWorker?.register('sw.js').then((copy) => copy.update()).catch(() => {});
     </script>
   </body>
 </html>
