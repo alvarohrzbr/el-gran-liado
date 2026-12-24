@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#2a124f" />
+    <title>El Gran Liado</title>
+    <style>
+      * { box-sizing: border-box; }
+      html { height: 100%; }
+      body {
+        margin: 0; min-height: 100%; display: grid; place-items: center; padding: 24px;
+        background: radial-gradient(circle at 50% 30%, #7a2f8f, #2a124f 70%); color: #fff;
+        font: 700 18px/1.4 system-ui, sans-serif; text-align: center;
+      }
+      main { width: 100%; max-width: 340px; }
+      h1 { margin: 0 0 6px; font-size: 44px; line-height: 1; font-weight: 900; color: #ffd34d; }
+      p { margin: 0 0 22px; }
+      input, button { width: 100%; border-radius: 16px; padding: 16px; font: inherit; }
+      input { border: 3px solid #1b0b33; background: #fff6e0; color: #2a124f; text-align: center; }
+      button {
+        margin-top: 14px; border: 3px solid #1b0b33; background: #4fc93f; color: #0d2b08;
+        font-size: 24px; font-weight: 900;
+      }
+      button:disabled { opacity: 0.6; }
+      :focus-visible { outline: 3px solid #5ad1ff; outline-offset: 3px; }
+      #aviso { min-height: 28px; margin: 16px 0 0; color: #ffd34d; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>El Gran Liado</h1>
+      <p>Solo para mayores de 18 años.</p>
+      <form>
+        <input id="clave" aria-label="Contraseña" placeholder="Contraseña" autocomplete="off"
+          autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+        <button>Entrar</button>
+      </form>
+      <p id="aviso" role="status"></p>
+    </main>
+    <script>
+      const SALT = new Uint8Array([161,250,209,118,88,192,119,63,107,41,165,159,233,63,211,91]);
+      const IV = new Uint8Array([146,64,177,34,124,111,3,103,246,192,8,185]);
+      const SAVED = 'el-gran-liado-entrada';
+      const [input, button, notice] = ['#clave', 'button', '#aviso'].map((id) => document.querySelector(id));
+      const tidy = (text) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
+      const recall = () => { try { return localStorage.getItem(SAVED) ?? ''; } catch { return ''; } };
+      const keep = (text) => { try { localStorage.setItem(SAVED, text); } catch { /* Se pedirá otra vez. */ } };
+      const game = fetch('juego.bin').then((answer) => {
+        if (!answer.ok) throw new Error('falta el juego');
+        return answer.arrayBuffer();
+      });
+      game.catch(() => {});
+
+      async function enter(password) {
+        button.disabled = true;
+        notice.textContent = 'Abriendo…';
+        let sealed;
+        try {
+          sealed = await game;
+        } catch {
+          notice.textContent = 'No se ha podido descargar. Recarga la página.';
+          button.disabled = false;
+          return;
+        }
+        try {
+          const text = new TextEncoder().encode(tidy(password));
+          const base = await crypto.subtle.importKey('raw', text, 'PBKDF2', false, ['deriveKey']);
+          const key = await crypto.subtle.deriveKey(
+            { name: 'PBKDF2', hash: 'SHA-256', salt: SALT, iterations: 600000 },
+            base, { name: 'AES-GCM', length: 256 }, false, ['decrypt'],
+          );
+          const open = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: IV }, key, sealed);
+          keep(password);
+          const html = new TextDecoder().decode(open);
+          document.open();
+          document.write(html);
+          document.close();
+        } catch {
+          keep('');
+          notice.textContent = 'Esa no es la contraseña.';
+          button.disabled = false;
+          input.focus();
+        }
+      }
+
+      document.querySelector('form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        void enter(input.value);
+      });
+      if (recall()) void enter(recall());
+    </script>
+  </body>
+</html>
