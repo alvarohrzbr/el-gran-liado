@@ -1,5 +1,5 @@
-const NAME = 'liado-849036e4';
-const FILES = ['./', 'juego-849036e4.bin', 'app.webmanifest', 'icono.png'];
+const NAME = 'liado-0b37402b';
+const FILES = ['./', 'juego-0b37402b.bin', 'app.webmanifest', 'icono.png'];
 const SLOW_MS = 4000;
 
 self.addEventListener('install', (event) => {
