@@ -50,6 +50,7 @@
       button:disabled { opacity: 0.6; }
       :focus-visible { outline: 3px solid #5ad1ff; outline-offset: 3px; }
       #aviso { min-height: 28px; margin: 16px 0 0; color: #ffd34d; }
+      #letra { margin: 18px 0 0; font-size: 12px; font-weight: 600; opacity: 0.85; }
     </style>
   </head>
   <body>
@@ -63,16 +64,17 @@
         <button>Entrar</button>
       </form>
       <p id="aviso" role="status"></p>
+      <p id="letra">+18 · Todo es ficción y humor. No recomendamos el consumo de estas sustancias ni animamos a ello.</p>
     </main>
     <script>
-      const SALT = new Uint8Array([174,110,69,135,107,184,130,198,157,32,252,172,37,121,87,91]);
-      const IV = new Uint8Array([151,234,227,42,51,32,224,195,224,92,16,31]);
+      const SALT = new Uint8Array([104,242,169,97,42,44,160,10,150,37,151,219,254,131,163,68]);
+      const IV = new Uint8Array([226,209,13,101,158,37,212,60,73,128,35,214]);
       const HOME = "<link rel=\"manifest\" href=\"app.webmanifest\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"icono.png\" />\n    <link rel=\"apple-touch-icon\" href=\"icono.png\" />\n    <meta name=\"apple-mobile-web-app-title\" content=\"El Gran Liado\" />\n    <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\" />";
       const SAVED = 'el-gran-liado-entrada';
       const [input, button, notice] = ['#clave', 'button', '#aviso'].map((id) => document.querySelector(id));
       const tidy = (text) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
-      const DOOR = {"es":["¿Quién lía mejor del barrio?","Contraseña","Entrar","Descargando…","Abriendo…","No se ha podido descargar. Recarga la página.","Esa no es la contraseña."],"en":["Who rolls best in the neighbourhood?","Password","Enter","Downloading…","Opening…","Couldn't download it. Reload the page.","That's not the password."],"fr":["Qui roule le mieux du quartier ?","Mot de passe","Entrer","Téléchargement…","Ouverture…","Téléchargement impossible. Recharge la page.","Ce n'est pas le mot de passe."],"de":["Wer dreht am besten im Viertel?","Passwort","Rein da","Wird geladen…","Wird geöffnet…","Das Laden hat nicht geklappt. Lade die Seite neu.","Das ist nicht das Passwort."],"it":["Chi rolla meglio nel quartiere?","Password","Entra","Scarico…","Apro…","Download non riuscito. Ricarica la pagina.","Non è la password giusta."],"pt":["Quem enrola melhor no bairro?","Senha","Entrar","Baixando…","Abrindo…","Não deu pra baixar. Recarregue a página.","Essa não é a senha."]};
+      const DOOR = {"es":["¿Quién lía mejor del barrio?","Contraseña","Entrar","Descargando…","Abriendo…","No se ha podido descargar. Recarga la página.","Esa no es la contraseña.","+18 · Todo es ficción y humor. No recomendamos el consumo de estas sustancias ni animamos a ello."],"en":["Who rolls best in the neighbourhood?","Password","Enter","Downloading…","Opening…","Couldn't download it. Reload the page.","That's not the password.","+18 · It's all fiction and comedy. We don't recommend using these substances, nor do we encourage it."],"fr":["Qui roule le mieux du quartier ?","Mot de passe","Entrer","Téléchargement…","Ouverture…","Téléchargement impossible. Recharge la page.","Ce n'est pas le mot de passe.","+18 · Tout est fiction et humour. Nous ne recommandons pas la consommation de ces substances et n'y incitons pas."],"de":["Wer dreht am besten im Viertel?","Passwort","Rein da","Wird geladen…","Wird geöffnet…","Das Laden hat nicht geklappt. Lade die Seite neu.","Das ist nicht das Passwort.","+18 · Alles ist Fiktion und Humor. Wir empfehlen den Konsum dieser Substanzen nicht und ermutigen auch nicht dazu."],"it":["Chi rolla meglio nel quartiere?","Password","Entra","Scarico…","Apro…","Download non riuscito. Ricarica la pagina.","Non è la password giusta.","+18 · È tutto finzione e umorismo. Non consigliamo il consumo di queste sostanze né lo incoraggiamo."],"pt":["Quem enrola melhor no bairro?","Senha","Entrar","Baixando…","Abrindo…","Não deu pra baixar. Recarregue a página.","Essa não é a senha.","+18 · Tudo é ficção e humor. Não recomendamos o consumo dessas substâncias nem o incentivamos."]};
       // El mismo idioma que elegirá el juego: el que se tocó a mano o, si no, el del móvil.
       const read = (name) => { try { return localStorage.getItem(name) ?? ''; } catch { return ''; } };
       const language = DOOR[read('el-gran-liado-idioma')]
@@ -80,21 +82,22 @@
         : read('el-gran-liado').includes('"levels":{"')
           ? 'es'
           : (navigator.languages.map((tag) => tag.slice(0, 2).toLowerCase()).find((tag) => DOOR[tag]) ?? 'en');
-      const [lead, label, go, loading, opening, broken, wrong] = DOOR[language];
+      const [lead, label, go, loading, opening, broken, wrong, small] = DOOR[language];
       document.documentElement.lang = language;
       document.querySelector('#lema').textContent = lead;
+      document.querySelector('#letra').textContent = small;
       input.placeholder = label;
       input.setAttribute('aria-label', label);
       button.textContent = go;
       const recall = () => { try { return localStorage.getItem(SAVED) ?? ''; } catch { return ''; } };
       const keep = (text) => { try { localStorage.setItem(SAVED, text); } catch { /* Se pedirá otra vez. */ } };
-      const SIZE = 3967464;
+      const SIZE = 3971104;
       let percent = 0;
       let waiting = false;
       const tell = () => {
         if (waiting) notice.textContent = percent < 100 ? loading + ' ' + percent + ' %' : opening;
       };
-      const game = fetch('juego-97eae32a.bin').then(async (answer) => {
+      const game = fetch('juego-e2d10d65.bin').then(async (answer) => {
         if (!answer.ok) throw new Error('falta el juego');
         if (!answer.body) return answer.arrayBuffer();
         const bytes = new Uint8Array(SIZE);
