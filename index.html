@@ -67,8 +67,8 @@
       <p id="letra">+18 · Todo es ficción y humor. No recomendamos el consumo de estas sustancias ni animamos a ello.</p>
     </main>
     <script>
-      const SALT = new Uint8Array([104,242,169,97,42,44,160,10,150,37,151,219,254,131,163,68]);
-      const IV = new Uint8Array([226,209,13,101,158,37,212,60,73,128,35,214]);
+      const SALT = new Uint8Array([164,0,204,143,41,75,68,1,93,225,52,82,212,137,180,194]);
+      const IV = new Uint8Array([15,123,163,26,86,205,223,220,123,19,227,105]);
       const HOME = "<link rel=\"manifest\" href=\"app.webmanifest\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"icono.png\" />\n    <link rel=\"apple-touch-icon\" href=\"icono.png\" />\n    <meta name=\"apple-mobile-web-app-title\" content=\"El Gran Liado\" />\n    <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\" />";
       const SAVED = 'el-gran-liado-entrada';
       const [input, button, notice] = ['#clave', 'button', '#aviso'].map((id) => document.querySelector(id));
@@ -91,13 +91,13 @@
       button.textContent = go;
       const recall = () => { try { return localStorage.getItem(SAVED) ?? ''; } catch { return ''; } };
       const keep = (text) => { try { localStorage.setItem(SAVED, text); } catch { /* Se pedirá otra vez. */ } };
-      const SIZE = 3971104;
+      const SIZE = 3970978;
       let percent = 0;
       let waiting = false;
       const tell = () => {
         if (waiting) notice.textContent = percent < 100 ? loading + ' ' + percent + ' %' : opening;
       };
-      const game = fetch('juego-e2d10d65.bin').then(async (answer) => {
+      const game = fetch('juego-0f7ba31a.bin').then(async (answer) => {
         if (!answer.ok) throw new Error('falta el juego');
         if (!answer.body) return answer.arrayBuffer();
         const bytes = new Uint8Array(SIZE);
