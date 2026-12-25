@@ -65,8 +65,8 @@
       <p id="aviso" role="status"></p>
     </main>
     <script>
-      const SALT = new Uint8Array([93,232,39,65,92,254,255,72,90,192,86,181,177,144,74,59]);
-      const IV = new Uint8Array([175,28,13,76,42,65,44,208,176,69,66,156]);
+      const SALT = new Uint8Array([174,110,69,135,107,184,130,198,157,32,252,172,37,121,87,91]);
+      const IV = new Uint8Array([151,234,227,42,51,32,224,195,224,92,16,31]);
       const HOME = "<link rel=\"manifest\" href=\"app.webmanifest\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"icono.png\" />\n    <link rel=\"apple-touch-icon\" href=\"icono.png\" />\n    <meta name=\"apple-mobile-web-app-title\" content=\"El Gran Liado\" />\n    <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\" />";
       const SAVED = 'el-gran-liado-entrada';
       const [input, button, notice] = ['#clave', 'button', '#aviso'].map((id) => document.querySelector(id));
@@ -88,13 +88,13 @@
       button.textContent = go;
       const recall = () => { try { return localStorage.getItem(SAVED) ?? ''; } catch { return ''; } };
       const keep = (text) => { try { localStorage.setItem(SAVED, text); } catch { /* Se pedirá otra vez. */ } };
-      const SIZE = 3967895;
+      const SIZE = 3967464;
       let percent = 0;
       let waiting = false;
       const tell = () => {
         if (waiting) notice.textContent = percent < 100 ? loading + ' ' + percent + ' %' : opening;
       };
-      const game = fetch('juego-af1c0d4c.bin').then(async (answer) => {
+      const game = fetch('juego-97eae32a.bin').then(async (answer) => {
         if (!answer.ok) throw new Error('falta el juego');
         if (!answer.body) return answer.arrayBuffer();
         const bytes = new Uint8Array(SIZE);
